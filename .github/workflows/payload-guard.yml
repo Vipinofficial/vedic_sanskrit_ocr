@@ -1,0 +1,33 @@
+name: payload-guard
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Refuse force-pushes
+        if: github.event_name == 'push' && github.event.forced
+        run: |
+          echo "This push rewrote history. Check who pushed it before trusting this branch."
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scan every tracked file
+        run: node scripts/payload-guard.mjs --all
+      - name: Scan the new commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/payload-guard.mjs --range "$BASE" "$HEAD"

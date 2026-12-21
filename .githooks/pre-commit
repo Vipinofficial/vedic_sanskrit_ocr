@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuses a commit that carries injected code. Turn on once per clone:
+#   git config core.hooksPath .githooks
+exec node scripts/payload-guard.mjs --staged

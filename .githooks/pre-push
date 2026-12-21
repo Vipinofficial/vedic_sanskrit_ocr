@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a push whose commits carry injected code.
+exec node scripts/payload-guard.mjs --pre-push
